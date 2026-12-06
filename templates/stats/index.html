@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}统计报表 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h2>统计报表</h2>
+  <p class="muted">图书、分类、借阅量和逾期情况的统计结果。</p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="value">{{ overview.title_count }}</div>
+      <div class="label">图书种类</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">{{ overview.total_count }}</div>
+      <div class="label">馆藏总册数</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">{{ overview.active_count }}</div>
+      <div class="label">当前在借</div>
+    </div>
+    <div class="stat-card">
+      <div class="value danger-text">{{ overview.overdue_count }}</div>
+      <div class="label">逾期未还</div>
+    </div>
+  </div>
+
+  <div class="stats-two">
+    <div>
+      <h3 class="section-title">分类图书统计</h3>
+      <table class="table">
+        <thead>
+          <tr><th>分类</th><th>图书种类</th><th>可借库存</th></tr>
+        </thead>
+        <tbody>
+          {% for c in categories %}
+            <tr>
+              <td>{{ c.category_name }}</td>
+              <td>{{ c.title_count }}</td>
+              <td>{{ c.stock_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h3 class="section-title">热门图书</h3>
+      <table class="table">
+        <thead>
+          <tr><th>书名</th><th>作者</th><th>借阅次数</th></tr>
+        </thead>
+        <tbody>
+          {% for b in top_books %}
+            <tr>
+              <td>{{ b.title }}</td>
+              <td>{{ b.author or '-' }}</td>
+              <td>{{ b.borrow_count }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="empty">暂无借阅数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="stats-two">
+    <div>
+      <h3 class="section-title">读者借阅排行</h3>
+      <table class="table">
+        <thead>
+          <tr><th>读者</th><th>借阅次数</th><th>当前在借</th></tr>
+        </thead>
+        <tbody>
+          {% for r in reader_ranking %}
+            <tr>
+              <td>{{ r.name }}（{{ r.reader_id }}）</td>
+              <td>{{ r.borrow_count }}</td>
+              <td>{{ r.current_count }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="empty">暂无借阅数据</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h3 class="section-title">逾期未还明细</h3>
+      <table class="table">
+        <thead>
+          <tr><th>读者</th><th>书名</th><th>应还日期</th><th>逾期天数</th></tr>
+        </thead>
+        <tbody>
+          {% for o in overdue_list %}
+            <tr>
+              <td>{{ o.name }}（{{ o.reader_id }}）</td>
+              <td>{{ o.title }}</td>
+              <td>{{ o.due_date }}</td>
+              <td class="danger-text">{{ o.overdue_days }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="empty">暂无逾期记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 class="section-title">定时任务</h3>
+  {% if job %}
+    <table class="table">
+      <thead>
+        <tr><th>任务号</th><th>数据库</th><th>状态</th><th>下次执行</th><th>执行间隔</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ job.job_id }}</td>
+          <td>{{ job.dbname }}</td>
+          <td>{{ '已启用' if job.job_status == 's' else job.job_status }}</td>
+          <td>{{ job.next_run_date }}</td>
+          <td>每天（{{ job.interval }}）</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted">该任务每天调用 sp_mark_overdue()，自动更新逾期记录和逾期天数。</p>
+  {% else %}
+    <div class="alert alert-error">没有找到定时任务 1001。</div>
+  {% endif %}
+</div>
+{% endblock %}

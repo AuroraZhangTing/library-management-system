@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}图书管理 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <div>
+      <h2>图书管理</h2>
+      <p class="muted">按书名、作者、ISBN 或分类查询图书。</p>
+    </div>
+    {% if is_admin %}
+      <a class="btn" href="{{ url_for('books.add_book') }}">新增图书</a>
+    {% endif %}
+  </div>
+
+  <form class="search-bar" method="get">
+    <input type="text" name="q" value="{{ keyword }}" placeholder="书名 / 作者 / ISBN">
+    <select name="category_id">
+      <option value="">全部分类</option>
+      {% for c in categories %}
+        <option value="{{ c.category_id }}" {% if category_id == c.category_id|string %}selected{% endif %}>
+          {{ c.category_name }}
+        </option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">查询</button>
+    <a class="btn btn-light" href="{{ url_for('books.list_books') }}">重置</a>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>书号</th>
+        <th>书名</th>
+        <th>作者</th>
+        <th>分类</th>
+        <th>ISBN</th>
+        <th>价格</th>
+        <th>库存</th>
+        <th>状态</th>
+        {% if is_admin %}<th>操作</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in books %}
+        <tr>
+          <td>{{ b.book_id }}</td>
+          <td>{{ b.title }}</td>
+          <td>{{ b.author or '-' }}</td>
+          <td>{{ b.category_name }}</td>
+          <td>{{ b.isbn }}</td>
+          <td>￥{{ '%.2f'|format(b.price) }}</td>
+          <td>{{ b.stock }}</td>
+          <td>
+            <span class="badge {{ 'badge-ok' if b.status == '正常' else 'badge-off' }}">
+              {{ b.status }}
+            </span>
+          </td>
+          {% if is_admin %}
+            <td class="actions">
+              <a class="btn btn-sm" href="{{ url_for('books.edit_book', book_id=b.book_id) }}">编辑</a>
+              <form method="post"
+                    action="{{ url_for('books.delete_book', book_id=b.book_id) }}"
+                    onsubmit="return confirm('确定删除或下架《{{ b.title }}》吗？')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-danger" type="submit">删除</button>
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ 9 if is_admin else 8 }}" class="empty">没有找到符合条件的图书</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

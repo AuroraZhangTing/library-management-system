@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}个人信息 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="stats-two">
+  <div class="panel">
+    <h2>个人信息</h2>
+    <p class="muted">可以修改联系电话和院系，借书证号、姓名和读者类别由管理员维护。</p>
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label>借书证号</label>
+        <input value="{{ reader.reader_id }}" readonly>
+      </div>
+      <div class="form-group">
+        <label>姓名</label>
+        <input value="{{ reader.name }}" readonly>
+      </div>
+      <div class="form-group">
+        <label>读者类别</label>
+        <input value="{{ reader.type_name }}（最多 {{ reader.max_borrow }} 本 / {{ reader.max_days }} 天）" readonly>
+      </div>
+      <div class="form-group">
+        <label>状态</label>
+        <input value="{{ reader.status }}" readonly>
+      </div>
+      <div class="form-group">
+        <label for="phone">联系电话</label>
+        <input id="phone" name="phone" value="{{ reader.phone or '' }}">
+      </div>
+      <div class="form-group">
+        <label for="dept">院系</label>
+        <input id="dept" name="dept" value="{{ reader.dept or '' }}">
+      </div>
+      <button class="btn" type="submit">保存信息</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>修改密码</h2>
+    <p class="muted">修改密码需要验证原密码，新密码至少 6 位。</p>
+
+    <form method="post" action="{{ url_for('profile.change_password') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="old_password">原密码</label>
+        <input id="old_password" name="old_password" type="password" required>
+      </div>
+      <div class="form-group">
+        <label for="new_password">新密码</label>
+        <input id="new_password" name="new_password" type="password" required>
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">确认新密码</label>
+        <input id="confirm_password" name="confirm_password" type="password" required>
+      </div>
+      <button class="btn" type="submit">修改密码</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

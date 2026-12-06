@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="panel">
+    <h2>用户登录</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">登录</button>
+    </form>
+
+    <div class="hint">
+      测试账号：<br>
+      admin / admin123（超级管理员）<br>
+      librarian / lib123（普通管理员）<br>
+      reader1 / reader123（读者）
+    </div>
+  </div>
+</div>
+{% endblock %}

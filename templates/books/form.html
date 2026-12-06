@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑图书' if is_edit else '新增图书' }} - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <h2>{{ '编辑图书' if is_edit else '新增图书' }}</h2>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="book_id">书号</label>
+        <input id="book_id" name="book_id"
+               value="{{ book.get('book_id', '') if book else '' }}"
+               {% if is_edit %}readonly{% endif %} required>
+      </div>
+
+      <div class="form-group">
+        <label for="isbn">ISBN</label>
+        <input id="isbn" name="isbn"
+               value="{{ book.get('isbn', '') if book else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="title">书名</label>
+        <input id="title" name="title"
+               value="{{ book.get('title', '') if book else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="author">作者</label>
+        <input id="author" name="author"
+               value="{{ book.get('author', '') if book else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="publisher">出版社</label>
+        <input id="publisher" name="publisher"
+               value="{{ book.get('publisher', '') if book else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="publish_date">出版日期</label>
+        <input id="publish_date" name="publish_date" type="date"
+               value="{{ book.get('publish_date', '') if book else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="category_id">分类</label>
+        <select id="category_id" name="category_id" required>
+          <option value="">请选择</option>
+          {% for c in categories %}
+            <option value="{{ c.category_id }}"
+              {% if book and book.get('category_id')|string == c.category_id|string %}selected{% endif %}>
+              {{ c.category_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="price">价格</label>
+        <input id="price" name="price" type="number" step="0.01" min="0"
+               value="{{ book.get('price', '0.00') if book else '0.00' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="stock">库存</label>
+        <input id="stock" name="stock" type="number" min="0"
+               value="{{ book.get('stock', 0) if book else 0 }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="status">状态</label>
+        <select id="status" name="status">
+          <option value="正常" {% if not book or book.get('status') == '正常' %}selected{% endif %}>正常</option>
+          <option value="下架" {% if book and book.get('status') == '下架' %}selected{% endif %}>下架</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">保存</button>
+      <a class="btn btn-light" href="{{ url_for('books.list_books') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

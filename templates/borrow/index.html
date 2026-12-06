@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}借阅管理 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h2>借阅管理</h2>
+  <p class="muted">输入读者借书证号，查询读者信息并办理借书、还书。</p>
+
+  <form class="search-bar" method="get">
+    <input type="text" name="reader_id" value="{{ reader_id }}" placeholder="读者借书证号，例如 R2024001">
+    <button class="btn" type="submit">查询读者</button>
+  </form>
+
+  {% if reader %}
+    <div class="reader-box">
+      <div class="reader-head">
+        <div>
+          <strong>{{ reader.name }}</strong>
+          <span class="muted">（{{ reader.reader_id }}）</span>
+        </div>
+        <span class="badge {{ 'badge-ok' if reader.status == '正常' else 'badge-off' }}">
+          {{ reader.status }}
+        </span>
+      </div>
+      <div class="reader-meta">
+        <span>类别：{{ reader.type_name }}</span>
+        <span>院系：{{ reader.dept or '-' }}</span>
+        <span>电话：{{ reader.phone or '-' }}</span>
+        <span>可借上限：{{ reader.max_borrow }} 本 / {{ reader.max_days }} 天</span>
+      </div>
+      <div class="stat-row">
+        <span>当前在借：<b>{{ stats.current_count }}</b> 本</span>
+        <span class="{{ 'danger-text' if stats.overdue_count > 0 else 'ok-text' }}">
+          逾期未还：<b>{{ stats.overdue_count }}</b> 本
+        </span>
+      </div>
+    </div>
+
+    {% if reader.status != '正常' %}
+      <div class="alert alert-error">该读者状态为“{{ reader.status }}”，不能办理借阅。</div>
+    {% elif stats.overdue_count > 0 %}
+      <div class="alert alert-error">该读者有逾期未还图书，请先归还后再借书。</div>
+    {% elif stats.current_count >= reader.max_borrow %}
+      <div class="alert alert-error">该读者已达到最大借阅数量 {{ reader.max_borrow }} 本。</div>
+    {% else %}
+      <form class="borrow-form" method="post" action="{{ url_for('borrow.borrow_book') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="reader_id" value="{{ reader.reader_id }}">
+        <label for="book_id">选择图书</label>
+        <select id="book_id" name="book_id" required>
+          <option value="">请选择可借图书</option>
+          {% for b in available_books %}
+            <option value="{{ b.book_id }}">{{ b.title }}（{{ b.book_id }}，库存 {{ b.stock }}）</option>
+          {% endfor %}
+        </select>
+        <button class="btn" type="submit">办理借书</button>
+      </form>
+    {% endif %}
+
+    <h3 class="section-title">当前未归还图书</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>借阅号</th>
+          <th>书号</th>
+          <th>书名</th>
+          <th>借书日期</th>
+          <th>应还日期</th>
+          <th>状态</th>
+          <th>逾期天数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in current_borrows %}
+          <tr>
+            <td>{{ r.borrow_id }}</td>
+            <td>{{ r.book_id }}</td>
+            <td>{{ r.title }}</td>
+            <td>{{ r.borrow_date }}</td>
+            <td>{{ r.due_date }}</td>
+            <td><span class="badge {{ 'badge-warn' if r.status == '逾期' else 'badge-ok' }}">{{ r.status }}</span></td>
+            <td>{{ r.overdue_days }}</td>
+            <td>
+              <form method="post"
+                    action="{{ url_for('borrow.return_book', borrow_id=r.borrow_id) }}"
+                    onsubmit="return confirm('确认归还《{{ r.title }}》吗？')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="reader_id" value="{{ reader.reader_id }}">
+                <button class="btn btn-sm" type="submit">归还</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">该读者当前没有未归还图书</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif reader_id %}
+    <div class="alert alert-error">没有找到该读者，请检查借书证号。</div>
+  {% endif %}
+</div>
+{% endblock %}

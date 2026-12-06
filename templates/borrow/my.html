@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}我的借阅 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h2>我的借阅记录</h2>
+  <p class="muted">这里显示你的全部借阅记录，包括未归还、已归还和逾期记录。</p>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>借阅号</th>
+        <th>书号</th>
+        <th>书名</th>
+        <th>借书日期</th>
+        <th>应还日期</th>
+        <th>归还日期</th>
+        <th>状态</th>
+        <th>逾期天数</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r.borrow_id }}</td>
+          <td>{{ r.book_id }}</td>
+          <td>{{ r.title }}</td>
+          <td>{{ r.borrow_date }}</td>
+          <td>{{ r.due_date }}</td>
+          <td>{{ r.return_date or '-' }}</td>
+          <td>
+            <span class="badge
+              {{ 'badge-warn' if r.status == '逾期' else ('badge-ok' if r.status == '已归还' else 'badge-off') }}">
+              {{ r.status }}
+            </span>
+          </td>
+          <td>{{ r.overdue_days }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">暂无借阅记录</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

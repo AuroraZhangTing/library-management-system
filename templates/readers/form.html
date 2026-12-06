@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑读者' if is_edit else '新增读者' }} - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <h2>{{ '编辑读者' if is_edit else '新增读者' }}</h2>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="reader_id">借书证号</label>
+        <input id="reader_id" name="reader_id"
+               value="{{ reader.get('reader_id', '') if reader else '' }}"
+               {% if is_edit %}readonly{% endif %} required>
+      </div>
+
+      <div class="form-group">
+        <label for="name">姓名</label>
+        <input id="name" name="name"
+               value="{{ reader.get('name', '') if reader else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="gender">性别</label>
+        <select id="gender" name="gender">
+          <option value="">未填写</option>
+          <option value="男" {% if reader and reader.get('gender') == '男' %}selected{% endif %}>男</option>
+          <option value="女" {% if reader and reader.get('gender') == '女' %}selected{% endif %}>女</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">电话</label>
+        <input id="phone" name="phone"
+               value="{{ reader.get('phone', '') if reader else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="dept">院系</label>
+        <input id="dept" name="dept"
+               value="{{ reader.get('dept', '') if reader else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="type_id">读者类别</label>
+        <select id="type_id" name="type_id" required>
+          <option value="">请选择</option>
+          {% for t in reader_types %}
+            <option value="{{ t.type_id }}"
+              {% if reader and reader.get('type_id')|string == t.type_id|string %}selected{% endif %}>
+              {{ t.type_name }}（最多 {{ t.max_borrow }} 本 / {{ t.max_days }} 天）
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="status">状态</label>
+        <select id="status" name="status">
+          <option value="正常" {% if not reader or reader.get('status') == '正常' %}selected{% endif %}>正常</option>
+          <option value="挂失" {% if reader and reader.get('status') == '挂失' %}selected{% endif %}>挂失</option>
+          <option value="注销" {% if reader and reader.get('status') == '注销' %}selected{% endif %}>注销</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">保存</button>
+      <a class="btn btn-light" href="{{ url_for('readers.list_readers') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

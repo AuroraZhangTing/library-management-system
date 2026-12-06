@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <div class="num">{{ book_count }}</div>
+    <div class="label">图书种类</div>
+  </div>
+  <div class="card">
+    <div class="num">{{ reader_count }}</div>
+    <div class="label">读者人数</div>
+  </div>
+  <div class="card">
+    <div class="num">{{ borrowing_count }}</div>
+    <div class="label">当前在借</div>
+  </div>
+  <div class="card">
+    <div class="num">{{ overdue_count }}</div>
+    <div class="label">逾期未还</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>欢迎，{{ current_user.username }}</h2>
+  <p class="muted">
+    当前角色：{{ current_user.role_name }}。
+    下一步将按角色开放图书管理、借阅办理和统计报表功能。
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <div>
+      <h2>用户管理</h2>
+      <p class="muted">管理登录账号、角色和账号状态。仅超级管理员可见。</p>
+    </div>
+    <a class="btn" href="{{ url_for('users.add_user') }}">新增用户</a>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>用户ID</th>
+        <th>用户名</th>
+        <th>角色</th>
+        <th>关联读者</th>
+        <th>状态</th>
+        <th>创建时间</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.user_id }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.role_name }}</td>
+          <td>{{ u.reader_name or '-' }}{% if u.reader_id %}（{{ u.reader_id }}）{% endif %}</td>
+          <td>
+            <span class="badge {{ 'badge-ok' if u.status == '正常' else 'badge-off' }}">
+              {{ u.status }}
+            </span>
+          </td>
+          <td>{{ u.created_at }}</td>
+          <td>
+            <a class="btn btn-sm" href="{{ url_for('users.edit_user', user_id=u.user_id) }}">编辑</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">暂无用户</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

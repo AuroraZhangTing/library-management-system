@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑用户' if is_edit else '新增用户' }} - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <h2>{{ '编辑用户' if is_edit else '新增用户' }}</h2>
+  <p class="muted">
+    {% if is_edit %}不填写新密码则保持原密码不变。{% else %}密码至少 6 位。{% endif %}
+  </p>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input id="username" name="username"
+               value="{{ user.get('username', '') if user else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">{{ '新密码（可留空）' if is_edit else '密码' }}</label>
+        <input id="password" name="password" type="password"
+               {% if not is_edit %}required{% endif %}>
+      </div>
+
+      <div class="form-group">
+        <label for="role_id">角色</label>
+        <select id="role_id" name="role_id" required>
+          <option value="">请选择</option>
+          {% for r in roles %}
+            <option value="{{ r.role_id }}"
+              {% if user and user.get('role_id')|string == r.role_id|string %}selected{% endif %}>
+              {{ r.role_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="reader_id">关联读者（读者角色必选）</label>
+        <select id="reader_id" name="reader_id">
+          <option value="">不关联</option>
+          {% for rd in readers %}
+            <option value="{{ rd.reader_id }}"
+              {% if user and user.get('reader_id') == rd.reader_id %}selected{% endif %}>
+              {{ rd.reader_id }} - {{ rd.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="status">状态</label>
+        <select id="status" name="status">
+          <option value="正常" {% if not user or user.get('status') == '正常' %}selected{% endif %}>正常</option>
+          <option value="锁定" {% if user and user.get('status') == '锁定' %}selected{% endif %}>锁定</option>
+          <option value="禁用" {% if user and user.get('status') == '禁用' %}selected{% endif %}>禁用</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">保存</button>
+      <a class="btn btn-light" href="{{ url_for('users.list_users') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

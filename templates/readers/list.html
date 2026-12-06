@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}读者管理 - 图书管理系统{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <div>
+      <h2>读者管理</h2>
+      <p class="muted">维护读者基本信息、读者类别和状态。</p>
+    </div>
+    <a class="btn" href="{{ url_for('readers.add_reader') }}">新增读者</a>
+  </div>
+
+  <form class="search-bar" method="get">
+    <input type="text" name="q" value="{{ keyword }}" placeholder="借书证号 / 姓名 / 电话">
+    <select name="type_id">
+      <option value="">全部类别</option>
+      {% for t in reader_types %}
+        <option value="{{ t.type_id }}" {% if type_id == t.type_id|string %}selected{% endif %}>
+          {{ t.type_name }}
+        </option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">查询</button>
+    <a class="btn btn-light" href="{{ url_for('readers.list_readers') }}">重置</a>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>借书证号</th>
+        <th>姓名</th>
+        <th>类别</th>
+        <th>性别</th>
+        <th>电话</th>
+        <th>院系</th>
+        <th>状态</th>
+        <th>在借</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in readers %}
+        <tr>
+          <td>{{ r.reader_id }}</td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.type_name }}</td>
+          <td>{{ r.gender or '-' }}</td>
+          <td>{{ r.phone or '-' }}</td>
+          <td>{{ r.dept or '-' }}</td>
+          <td>
+            <span class="badge {{ 'badge-ok' if r.status == '正常' else 'badge-off' }}">
+              {{ r.status }}
+            </span>
+          </td>
+          <td>{{ r.current_count }}</td>
+          <td class="actions">
+            <a class="btn btn-sm" href="{{ url_for('readers.edit_reader', reader_id=r.reader_id) }}">编辑</a>
+            <form method="post"
+                  action="{{ url_for('readers.delete_reader', reader_id=r.reader_id) }}"
+                  onsubmit="return confirm('确定删除或注销读者 {{ r.name }} 吗？')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-danger" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="empty">没有找到符合条件的读者</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
